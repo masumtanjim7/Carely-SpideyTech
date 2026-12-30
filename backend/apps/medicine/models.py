@@ -58,6 +58,14 @@ class MedicineOrder(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+    @property
+    def delivery_lat(self):
+        return self.delivery_point.y if self.delivery_point else None
+
+    @property
+    def delivery_lng(self):
+        return self.delivery_point.x if self.delivery_point else None
+
     def __str__(self):
         return f"MedicineOrder {str(self.id)[:8]} ({self.status})"
 

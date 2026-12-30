@@ -4,7 +4,12 @@ from django.contrib.gis.geos import Point
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.bookings.models import Booking, BookingStatusHistory, ServicePackage
+from apps.bookings.models import (
+    Booking,
+    BookingStatusHistory,
+    CallSession,
+    ServicePackage,
+)
 from apps.companions.models import CompanionProfile
 from apps.patients.models import PatientProfile
 from apps.patients.serializers import PatientProfileSerializer
@@ -292,3 +297,98 @@ COMPANION_TRIP_STATUS_CHOICES = [
 class CompanionTripStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=COMPANION_TRIP_STATUS_CHOICES)
     note = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class LiveLocationUpdateSerializer(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90.0, max_value=90.0)
+    lng = serializers.FloatField(min_value=-180.0, max_value=180.0)
+    heading = serializers.FloatField(required=False, allow_null=True)
+    speed = serializers.FloatField(required=False, allow_null=True)
+
+
+class LiveLocationPointSerializer(serializers.Serializer):
+    lat = serializers.FloatField()
+    lng = serializers.FloatField()
+    heading = serializers.FloatField(allow_null=True)
+    speed = serializers.FloatField(allow_null=True)
+    updated_at = serializers.DateTimeField()
+
+
+class LiveLocationPostResponseSerializer(LiveLocationPointSerializer):
+    auto_stop_at = serializers.DateTimeField(allow_null=True)
+
+
+class LocationHistoryPointSerializer(serializers.Serializer):
+    lat = serializers.FloatField()
+    lng = serializers.FloatField()
+    recorded_at = serializers.DateTimeField()
+
+
+class BookingLocationGetResponseSerializer(serializers.Serializer):
+    booking_id = serializers.UUIDField()
+    booking_status = serializers.ChoiceField(choices=BOOKING_STATUS_CHOICES)
+    auto_stop_at = serializers.DateTimeField(allow_null=True)
+    live_location = LiveLocationPointSerializer(allow_null=True)
+    history = LocationHistoryPointSerializer(many=True, required=False, allow_null=True)
+
+
+CALL_STATUS_CHOICES = CallSession.Status.choices
+CALL_END_REASON_CHOICES = [
+    (CallSession.Status.ENDED, "Ended"),
+    (CallSession.Status.REJECTED, "Rejected"),
+    (CallSession.Status.MISSED, "Missed"),
+    (CallSession.Status.FAILED, "Failed"),
+]
+
+
+class LiveKitTokenPayloadSerializer(serializers.Serializer):
+    mode = serializers.ChoiceField(choices=[("live", "Live"), ("mock", "Mock")])
+    livekit_url = serializers.CharField(allow_null=True)
+    room_name = serializers.CharField()
+    token = serializers.CharField(allow_null=True)
+    fallback_message = serializers.CharField(allow_blank=True)
+
+
+class CallSessionSerializer(serializers.ModelSerializer):
+    caller_name = serializers.CharField(source="caller.full_name", read_only=True)
+    receiver_name = serializers.CharField(source="receiver.full_name", read_only=True)
+
+    class Meta:
+        model = CallSession
+        fields = [
+            "id",
+            "booking",
+            "caller",
+            "caller_name",
+            "receiver",
+            "receiver_name",
+            "room_name",
+            "call_type",
+            "status",
+            "started_at",
+            "ended_at",
+            "duration_seconds",
+        ]
+        read_only_fields = fields
+
+
+class CallInitiateSerializer(serializers.Serializer):
+    booking = serializers.UUIDField()
+    call_type = serializers.ChoiceField(
+        choices=CallSession.CallType.choices,
+        default=CallSession.CallType.AUDIO,
+        required=False,
+    )
+
+
+class CallSessionWithLiveKitSerializer(serializers.Serializer):
+    session = CallSessionSerializer()
+    livekit = LiveKitTokenPayloadSerializer()
+
+
+class CallEndSerializer(serializers.Serializer):
+    end_reason = serializers.ChoiceField(
+        choices=CALL_END_REASON_CHOICES,
+        default=CallSession.Status.ENDED,
+        required=False,
+    )

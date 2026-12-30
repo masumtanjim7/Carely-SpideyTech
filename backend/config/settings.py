@@ -92,6 +92,10 @@ DATABASES["default"]["ENGINE"] = "django.contrib.gis.db.backends.postgis"
 
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
 
+LIVEKIT_URL = os.getenv("LIVEKIT_URL", "")
+LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "")
+LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "")
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
@@ -174,5 +178,11 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "BookingStatusEnum": "apps.bookings.serializers.BOOKING_STATUS_CHOICES",
         "CompanionTripStatusEnum": "apps.bookings.serializers.COMPANION_TRIP_STATUS_CHOICES",
+        "CallStatusEnum": "apps.bookings.serializers.CALL_STATUS_CHOICES",
+        "CallEndReasonEnum": "apps.bookings.serializers.CALL_END_REASON_CHOICES",
+        "MedicineOrderStatusEnum": "apps.medicine.serializers.MEDICINE_ORDER_STATUS_CHOICES",
+        "PaymentStatusEnum": "apps.operations.serializers.PAYMENT_STATUS_CHOICES",
+        "PaymentVerifyDecisionEnum": "apps.operations.serializers.PAYMENT_VERIFY_DECISION_CHOICES",
+        "SupportTicketStatusEnum": "apps.operations.serializers.SUPPORT_TICKET_STATUS_CHOICES",
     },
 }

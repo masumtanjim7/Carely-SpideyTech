@@ -21,6 +21,10 @@ urlpatterns = [
     path("api/v1/bookings/", include("apps.bookings.urls")),
     path("api/v1/dispatch/", include("apps.bookings.dispatch_urls")),
     path("api/v1/companion/", include("apps.companions.urls")),
+    path("api/v1/calls/", include("apps.bookings.call_urls")),
+    path("api/v1/medicine/", include("apps.medicine.urls")),
+    path("api/v1/payments/", include("apps.operations.payment_urls")),
+    path("api/v1/support/", include("apps.operations.support_urls")),
 ]
 
 if settings.DEBUG:
