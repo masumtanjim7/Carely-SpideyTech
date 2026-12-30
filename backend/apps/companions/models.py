@@ -91,5 +91,13 @@ class CompanionProfile(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+    @property
+    def base_lat(self):
+        return self.base_location.y if self.base_location else None
+
+    @property
+    def base_lng(self):
+        return self.base_location.x if self.base_location else None
+
     def __str__(self):
         return f"{self.user.full_name} ({self.get_approval_status_display()})"
