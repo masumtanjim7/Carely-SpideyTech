@@ -171,4 +171,8 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_SETTINGS": {
         "persistAuthorization": True,
     },
+    "ENUM_NAME_OVERRIDES": {
+        "BookingStatusEnum": "apps.bookings.serializers.BOOKING_STATUS_CHOICES",
+        "CompanionTripStatusEnum": "apps.bookings.serializers.COMPANION_TRIP_STATUS_CHOICES",
+    },
 }

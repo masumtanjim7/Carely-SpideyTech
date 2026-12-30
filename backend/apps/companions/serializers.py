@@ -104,3 +104,28 @@ class CompanionProfileSerializer(serializers.ModelSerializer):
                 instance.base_location = None
 
         return super().update(instance, validated_data)
+
+
+class CompanionAvailabilitySerializer(serializers.Serializer):
+    is_online = serializers.BooleanField(required=False)
+    lat = serializers.FloatField(
+        min_value=-90.0, max_value=90.0, required=False, allow_null=True
+    )
+    lng = serializers.FloatField(
+        min_value=-180.0, max_value=180.0, required=False, allow_null=True
+    )
+    updated_at = serializers.DateTimeField(read_only=True)
+
+    def validate(self, attrs):
+        has_lat = "lat" in attrs
+        has_lng = "lng" in attrs
+        if has_lat != has_lng:
+            raise serializers.ValidationError(
+                {"location": "Both lat and lng must be provided together."}
+            )
+        if has_lat and has_lng and (attrs["lat"] is None) != (attrs["lng"] is None):
+            raise serializers.ValidationError(
+                {"location": "Both lat and lng must be non-null or both null."}
+            )
+        return attrs
+

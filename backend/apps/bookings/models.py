@@ -119,6 +119,22 @@ class Booking(models.Model):
     class Meta:
         ordering = ["-scheduled_at", "-created_at"]
 
+    @property
+    def pickup_lat(self):
+        return self.pickup_point.y if self.pickup_point else None
+
+    @property
+    def pickup_lng(self):
+        return self.pickup_point.x if self.pickup_point else None
+
+    @property
+    def destination_lat(self):
+        return self.destination_point.y if self.destination_point else None
+
+    @property
+    def destination_lng(self):
+        return self.destination_point.x if self.destination_point else None
+
     def __str__(self):
         return f"Booking {str(self.id)[:8]} — {self.patient.full_name} ({self.status})"
 
