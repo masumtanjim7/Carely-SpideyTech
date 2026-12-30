@@ -4,6 +4,10 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from config.views import HealthCheckView
 
+admin.site.site_header = "Carely Operations Admin"
+admin.site.site_title = "Carely Admin"
+admin.site.index_title = "Carely — Healthcare, made easier."
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

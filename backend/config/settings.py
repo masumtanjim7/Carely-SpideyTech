@@ -38,6 +38,12 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "drf_spectacular",
+    "apps.accounts",
+    "apps.patients",
+    "apps.companions",
+    "apps.bookings",
+    "apps.medicine",
+    "apps.operations",
 ]
 
 MIDDLEWARE = [
@@ -108,11 +114,16 @@ USE_I18N = True
 
 USE_TZ = True
 
+AUTH_USER_MODEL = "accounts.User"
+
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@carely.local"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
